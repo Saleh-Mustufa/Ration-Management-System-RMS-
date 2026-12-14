@@ -1,0 +1,21 @@
+# Packages (npm install creates this again)
+node_modules/
+
+# Next.js build output
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+
+# Secrets: never put these on GitHub
+.env
+.env*.local
+
+# GitHub Actions workflows (require OAuth workflow scope to push)
+.github/workflows/
+
+# Other
+.vercel
+coverage/
+npm-debug.log*
+.DS_Store
