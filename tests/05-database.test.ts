@@ -29,11 +29,7 @@ type DistributionRow = {
 };
 
 type DbMap = {
-  rowsToDeskData: (rows: {
-    families: FamilyRow[];
-    stock: StockRow[];
-    distributions: DistributionRow[];
-  }) => unknown;
+  rowsToDeskData: RowsToDesk;
   deskDataToRows: (data: unknown) => {
     families: FamilyRow[];
     stock: StockRow[];
@@ -41,7 +37,15 @@ type DbMap = {
   };
   lastSlipByMonth: (rows: DistributionRow[]) => { month: string; last_number: number }[];
   maskFamilyRows: (rows: FamilyRow[]) => FamilyRow[];
+  familyList: (data: unknown) => { id: number; cnic: string; name: string }[];
+  findFamilyById: (data: unknown, id: number | string) => { id: number; cnic: string; name: string } | undefined;
 };
+
+type RowsToDesk = (rows: {
+  families: FamilyRow[];
+  stock: StockRow[];
+  distributions: DistributionRow[];
+}) => unknown;
 
 async function dbMap(): Promise<DbMap> {
   try {
@@ -76,8 +80,8 @@ function schemaSql(): string {
   return readFileSync(join(process.cwd(), "db", "schema.sql"), "utf8").toLowerCase();
 }
 
-describe("R32 shared database mapping", () => {
-  it("R32-a maps separate rows into one desk", async () => {
+describe("R40 shared database mapping", () => {
+  it("R40-a maps separate rows into one desk", async () => {
     const { rowsToDeskData } = await dbMap();
     const desk = createRationDesk(
       rowsToDeskData({
@@ -99,8 +103,8 @@ describe("R32 shared database mapping", () => {
   });
 });
 
-describe("R36 saved slip counter", () => {
-  it("R36-a saves the last slip number for a month", async () => {
+describe("R44 saved slip counter", () => {
+  it("R44-a saves the last slip number for a month", async () => {
     const { deskDataToRows, lastSlipByMonth } = await dbMap();
     const rows = deskDataToRows({
       version: 1,
@@ -120,18 +124,48 @@ describe("R36 saved slip counter", () => {
   });
 });
 
-describe("R34 masked CNIC in database rows", () => {
-  it("R34-a screen family rows use the masked CNIC", async () => {
+describe("R42 masked CNIC in database rows", () => {
+  it("R42-a screen family rows use the masked CNIC", async () => {
     const { maskFamilyRows } = await dbMap();
     const rows = maskFamilyRows([fatima]);
 
     expect(rows[0].cnic).toBe("42101-*******-1");
+    expect(rows[0].id).toBe(1);
     expect(JSON.stringify(rows)).not.toContain("42101-1234567-1");
+  });
+
+  it("R42-b two families with the same masked CNIC keep separate ids", async () => {
+    const { familyList, findFamilyById, rowsToDeskData } = await dbMap();
+    const aisha: FamilyRow = {
+      ...fatima,
+      id: 1,
+      cnic: "42101-1111111-1",
+      name: "Aisha Noor",
+    };
+    const sana: FamilyRow = {
+      ...fatima,
+      id: 2,
+      cnic: "42101-2222222-1",
+      name: "Sana Khan",
+    };
+    const desk = createRationDesk(
+      rowsToDeskData({ families: [aisha, sana], stock: [], distributions: [] }),
+    );
+    const data = desk.getData();
+    const list = familyList(data);
+
+    expect(list.map((family) => family.id)).toEqual([1, 2]);
+    expect(list.map((family) => family.cnic)).toEqual(["42101-*******-1", "42101-*******-1"]);
+    expect(list.map((family) => family.name)).toEqual(["Aisha Noor", "Sana Khan"]);
+    expect(JSON.stringify(list)).not.toContain("42101-1111111-1");
+    expect(JSON.stringify(list)).not.toContain("42101-2222222-1");
+    expect(findFamilyById(data, 2)?.name).toBe("Sana Khan");
+    expect(findFamilyById(data, 1)?.name).toBe("Aisha Noor");
   });
 });
 
-describe("R38 setup SQL", () => {
-  it("R38-a setup SQL makes the four separate tables", () => {
+describe("R46 setup SQL", () => {
+  it("R46-a setup SQL makes the four separate tables", () => {
     const sql = schemaSql();
 
     for (const table of ["families", "stock", "distributions", "slip_counters"]) {
@@ -143,8 +177,8 @@ describe("R38 setup SQL", () => {
   });
 });
 
-describe("R37 unique CNIC", () => {
-  it("R37-a setup SQL keeps the CNIC unique", () => {
+describe("R45 unique CNIC", () => {
+  it("R45-a setup SQL keeps the CNIC unique", () => {
     const sql = schemaSql();
 
     expect(sql).toMatch(/cnic\s+text\s+not null\s+unique/);

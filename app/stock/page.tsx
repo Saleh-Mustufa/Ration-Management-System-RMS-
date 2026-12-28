@@ -142,7 +142,7 @@ export default function StockPage() {
   return (
     <>
       <Menu current="/stock" />
-      <main>
+      <main id="main-content">
         <h1>Stock</h1>
         <p className="lead">Add stock when a delivery arrives, or correct a wrong total.</p>
 
@@ -175,6 +175,8 @@ export default function StockPage() {
                   step={1}
                   value={quantity}
                   onChange={(event) => setQuantity(event.target.value)}
+                  aria-describedby={error !== "" ? "stock-error" : undefined}
+                  aria-invalid={error !== "" ? true : undefined}
                 />
               </p>
             </div>
@@ -185,7 +187,11 @@ export default function StockPage() {
             </p>
           </form>
 
-          {error !== "" ? <p role="alert">{error}</p> : null}
+          {error !== "" ? (
+            <p id="stock-error" role="alert">
+              {error}
+            </p>
+          ) : null}
           {message !== "" ? <p role="status">{message}</p> : null}
         </section>
 
@@ -213,11 +219,12 @@ export default function StockPage() {
 
           <div className="table-wrap">
             <table>
+              <caption className="sr-only">Current stock</caption>
               <thead>
                 <tr>
-                  <th>Item</th>
-                  <th>Amount</th>
-                  <th>Correct total</th>
+                  <th scope="col">Item</th>
+                  <th scope="col">Amount</th>
+                  <th scope="col">Correct total</th>
                 </tr>
               </thead>
               <tbody>
@@ -255,11 +262,12 @@ export default function StockPage() {
           <h2>Ration packages</h2>
           <div className="table-wrap">
             <table>
+              <caption className="sr-only">Ration packages</caption>
               <thead>
                 <tr>
-                  <th>Item</th>
-                  <th>Small (1 to 4 members)</th>
-                  <th>Large (5 to 20 members)</th>
+                  <th scope="col">Item</th>
+                  <th scope="col">Small (1 to 4 members)</th>
+                  <th scope="col">Large (5 to 20 members)</th>
                 </tr>
               </thead>
               <tbody>

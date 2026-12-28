@@ -116,7 +116,7 @@ export default function ReportPage() {
   return (
     <>
       <Menu current="/report" />
-      <main>
+      <main id="main-content">
         <h1>Monthly report</h1>
         <p className="lead">Pick a month to see who was helped and what was used.</p>
 
@@ -124,18 +124,31 @@ export default function ReportPage() {
           <p>
             <label htmlFor="month">Month</label>
             <br />
-            <input id="month" type="month" value={month} onChange={(event) => setMonth(event.target.value)} />
+            <input
+              id="month"
+              type="month"
+              value={month}
+              onChange={(event) => setMonth(event.target.value)}
+              aria-describedby={error !== "" ? "report-error" : undefined}
+              aria-invalid={error !== "" ? true : undefined}
+            />
           </p>
           <button type="button" onClick={handleDownload} disabled={downloading || month === "" || report === null}>
             {downloading ? "Downloading…" : "Download CSV"}
           </button>
-          {downloadError !== "" ? <p role="alert">{downloadError}</p> : null}
+          {downloadError !== "" ? (
+            <p id="download-error" role="alert">
+              {downloadError}
+            </p>
+          ) : null}
         </section>
 
         {loading ? <p role="status">Loading the report…</p> : null}
         {error !== "" ? (
           <section className="panel">
-            <p role="alert">{error}</p>
+            <p id="report-error" role="alert">
+              {error}
+            </p>
             <button type="button" onClick={() => setReloadKey((value) => value + 1)}>
               Try again
             </button>
@@ -167,10 +180,11 @@ export default function ReportPage() {
               <h2>Families by area</h2>
               <div className="table-wrap">
                 <table>
+                  <caption className="sr-only">Families by area</caption>
                   <thead>
                     <tr>
-                      <th>Area</th>
-                      <th>Families</th>
+                      <th scope="col">Area</th>
+                      <th scope="col">Families</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -189,10 +203,11 @@ export default function ReportPage() {
               <h2>Items used</h2>
               <div className="table-wrap">
                 <table>
+                  <caption className="sr-only">Items used</caption>
                   <thead>
                     <tr>
-                      <th>Item</th>
-                      <th>Used</th>
+                      <th scope="col">Item</th>
+                      <th scope="col">Used</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -216,10 +231,11 @@ export default function ReportPage() {
               ) : (
                 <div className="table-wrap">
                   <table>
+                    <caption className="sr-only">Eligible families not served</caption>
                     <thead>
                       <tr>
-                        <th>Head of family</th>
-                        <th>CNIC</th>
+                        <th scope="col">Head of family</th>
+                        <th scope="col">CNIC</th>
                       </tr>
                     </thead>
                     <tbody>

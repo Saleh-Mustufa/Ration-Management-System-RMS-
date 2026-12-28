@@ -4,8 +4,9 @@ import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import Menu from "../menu";
 import { errorMessage, getJson, postJson } from "@/lib/desk-api";
-import { ITEMS } from "@/lib/ration-desk";
+import { ITEMS, maskCnic } from "@/lib/ration-desk";
 import type { Item } from "@/lib/ration-desk";
+import type { SlipDetail } from "@/lib/slip";
 
 const LABEL: Record<Item, string> = {
   flour: "Flour",
@@ -23,8 +24,6 @@ const UNIT: Record<Item, string> = {
   daal: "kg",
 };
 
-type RationRow = { slip: string; cnic: string };
-
 function todayLocal(): string {
   const now = new Date();
   const year = now.getFullYear();
@@ -37,8 +36,8 @@ function describePackage(pkg: Record<Item, number>): string {
   return ITEMS.map((item) => `${LABEL[item]} ${pkg[item]} ${UNIT[item]}`).join(", ");
 }
 
-async function loadRations(date: string): Promise<RationRow[]> {
-  const data = await getJson<{ rations: RationRow[] }>(`/api/distribution?date=${encodeURIComponent(date)}`);
+async function loadRations(date: string): Promise<SlipDetail[]> {
+  const data = await getJson<{ rations: SlipDetail[] }>(`/api/distribution?date=${encodeURIComponent(date)}`);
   return data.rations;
 }
 
@@ -47,7 +46,8 @@ export default function DistributionPage() {
   const [cnic, setCnic] = useState("");
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
-  const [rations, setRations] = useState<RationRow[]>([]);
+  const [slip, setSlip] = useState<SlipDetail | null>(null);
+  const [rations, setRations] = useState<SlipDetail[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -85,14 +85,21 @@ export default function DistributionPage() {
     setSaving(true);
     setError("");
     setMessage("");
+    setSlip(null);
 
     try {
-      const result = await postJson<{ slip: string; package: Record<Item, number> }>("/api/distribution", {
-        cnic,
-        date: today,
-      });
+      const result = await postJson<{
+        slip: string;
+        package: Record<Item, number>;
+        ration?: SlipDetail;
+      }>("/api/distribution", { cnic, date: today });
 
-      setMessage(`Slip ${result.slip}: ${describePackage(result.package)} given.`);
+      if (result.ration) {
+        setSlip(result.ration);
+        setMessage(`Slip ${result.ration.slip} given: ${describePackage(result.ration.items)}.`);
+      } else {
+        setMessage(`Slip ${result.slip}: ${describePackage(result.package)} given.`);
+      }
       setCnic("");
       setReloadKey((value) => value + 1);
     } catch (reason) {
@@ -105,7 +112,7 @@ export default function DistributionPage() {
   return (
     <>
       <Menu current="/distribution" />
-      <main>
+      <main id="main-content">
         <h1>Distribution</h1>
         <p className="lead">Give one ration to an eligible family. The date is always today.</p>
 
@@ -121,6 +128,8 @@ export default function DistributionPage() {
                   placeholder="42101-1234567-1"
                   value={cnic}
                   onChange={(event) => setCnic(event.target.value)}
+                  aria-describedby={error !== "" ? "ration-error" : undefined}
+                  aria-invalid={error !== "" ? true : undefined}
                 />
               </p>
               <p>
@@ -136,9 +145,59 @@ export default function DistributionPage() {
             </p>
           </form>
 
-          {error !== "" ? <p role="alert">{error}</p> : null}
+          {error !== "" ? (
+            <p id="ration-error" role="alert">
+              {error}
+            </p>
+          ) : null}
           {message !== "" ? <p role="status">{message}</p> : null}
         </section>
+
+        {slip !== null ? (
+          <section className="panel slip-card" aria-labelledby="slip-title">
+            <div className="slip-head">
+              <div>
+                <p className="eyebrow">Ration slip</p>
+                <h2 id="slip-title">Slip {slip.slip}</h2>
+              </div>
+              <span className="badge badge-eligible">{slip.packageSize} package</span>
+            </div>
+
+            <dl className="slip-details">
+              <div>
+                <dt>Family</dt>
+                <dd>{slip.name}</dd>
+              </div>
+              <div>
+                <dt>CNIC</dt>
+                <dd>{maskCnic(slip.cnic)}</dd>
+              </div>
+              <div>
+                <dt>Area</dt>
+                <dd>{slip.area}</dd>
+              </div>
+              <div>
+                <dt>Date</dt>
+                <dd>{slip.date}</dd>
+              </div>
+              <div>
+                <dt>Package size</dt>
+                <dd>{slip.packageSize}</dd>
+              </div>
+            </dl>
+
+            <ul className="slip-items" aria-label="Items given">
+              {ITEMS.map((item) => (
+                <li key={item}>
+                  <span>{LABEL[item]}</span>
+                  <strong>
+                    {slip.items[item]} {UNIT[item]}
+                  </strong>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
 
         <section className="panel">
           <h2>Today&apos;s rations</h2>
@@ -155,17 +214,28 @@ export default function DistributionPage() {
           {!loading && rations.length > 0 ? (
             <div className="table-wrap">
               <table>
+                <caption className="sr-only">Today&apos;s rations</caption>
                 <thead>
                   <tr>
-                    <th>Slip</th>
-                    <th>Family CNIC</th>
+                    <th scope="col">Slip</th>
+                    <th scope="col">Family</th>
+                    <th scope="col">CNIC</th>
+                    <th scope="col">Area</th>
+                    <th scope="col">Date</th>
+                    <th scope="col">Package</th>
+                    <th scope="col">Items</th>
                   </tr>
                 </thead>
                 <tbody>
                   {rations.map((entry) => (
                     <tr key={entry.slip}>
                       <td>{entry.slip}</td>
-                      <td>{entry.cnic}</td>
+                      <td>{entry.name}</td>
+                      <td>{maskCnic(entry.cnic)}</td>
+                      <td>{entry.area}</td>
+                      <td>{entry.date}</td>
+                      <td>{entry.packageSize}</td>
+                      <td>{describePackage(entry.items)}</td>
                     </tr>
                   ))}
                 </tbody>

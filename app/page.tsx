@@ -108,7 +108,7 @@ export default function Home() {
   return (
     <>
       <Menu current="/" />
-      <main>
+      <main id="main-content">
         <header className="page-head">
           <span className="eyebrow">Welfare desk · Karachi</span>
           <h1>Ration Desk</h1>

@@ -24,21 +24,23 @@ const EMPTY_FORM = {
 
 type FormState = typeof EMPTY_FORM;
 
+type FamilyRow = Family & { id: number | string };
+
 function toNumber(value: string): number {
   return value.trim() === "" ? Number.NaN : Number(value);
 }
 
-async function loadFamilies(): Promise<Family[]> {
-  const data = await getJson<{ families: Family[] }>("/api/families");
+async function loadFamilies(): Promise<FamilyRow[]> {
+  const data = await getJson<{ families: FamilyRow[] }>("/api/families");
   return data.families;
 }
 
 export default function FamiliesPage() {
-  const [families, setFamilies] = useState<Family[]>([]);
+  const [families, setFamilies] = useState<FamilyRow[]>([]);
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
   const [error, setError] = useState("");
   const [savedMessage, setSavedMessage] = useState("");
-  const [editing, setEditing] = useState<string | null>(null);
+  const [editing, setEditing] = useState<FamilyRow | null>(null);
   const [loading, setLoading] = useState(true);
   const [listError, setListError] = useState("");
   const [listMessage, setListMessage] = useState("");
@@ -80,9 +82,8 @@ export default function FamiliesPage() {
     setForm(EMPTY_FORM);
   }
 
-  function startEditing(family: Family) {
-    const masked = maskCnic(family.cnic);
-    setEditing(masked);
+  function startEditing(family: FamilyRow) {
+    setEditing(family);
     setForm({
       name: family.name,
       cnic: "",
@@ -118,7 +119,9 @@ export default function FamiliesPage() {
     try {
       const result = await postJson<{ status: Status }>(
         "/api/families",
-        editing === null ? { ...details, cnic: form.cnic } : { ...details, cnic: editing, action: "edit" },
+        editing === null
+          ? { ...details, cnic: form.cnic }
+          : { ...details, action: "edit", id: editing.id },
       );
 
       setSavedMessage(`${savedName} ${editing === null ? "saved" : "updated"}: ${STATUS_LABEL[result.status]}`);
@@ -131,7 +134,7 @@ export default function FamiliesPage() {
     }
   }
 
-  async function handleReview(family: Family, decision: ReviewDecision) {
+  async function handleReview(family: FamilyRow, decision: ReviewDecision) {
     setSaving(true);
     setError("");
     setSavedMessage("");
@@ -141,7 +144,7 @@ export default function FamiliesPage() {
     try {
       const result = await postJson<{ status: Status }>("/api/families", {
         action: "review",
-        cnic: maskCnic(family.cnic),
+        id: family.id,
         decision,
       });
 
@@ -156,10 +159,12 @@ export default function FamiliesPage() {
     }
   }
 
+  const errorLink = error !== "" ? "form-error" : undefined;
+
   return (
     <>
       <Menu current="/families" />
-      <main>
+      <main id="main-content">
         <h1>Families</h1>
         <p className="lead">Register a family, edit its details, or decide on families in review.</p>
 
@@ -170,26 +175,52 @@ export default function FamiliesPage() {
               <p>
                 <label htmlFor="name">Head of family</label>
                 <br />
-                <input id="name" value={form.name} onChange={update("name")} />
+                <input
+                  id="name"
+                  value={form.name}
+                  onChange={update("name")}
+                  aria-describedby={errorLink}
+                  aria-invalid={error !== "" ? true : undefined}
+                />
               </p>
               <p>
                 <label htmlFor="cnic">CNIC</label>
                 <br />
                 {editing === null ? (
-                  <input id="cnic" placeholder="42101-1234567-1" value={form.cnic} onChange={update("cnic")} />
+                  <input
+                    id="cnic"
+                    placeholder="42101-1234567-1"
+                    value={form.cnic}
+                    onChange={update("cnic")}
+                    aria-describedby={errorLink}
+                    aria-invalid={error !== "" ? true : undefined}
+                  />
                 ) : (
-                  <input id="cnic" value={maskCnic(editing)} disabled />
+                  <input id="cnic" value={maskCnic(editing.cnic)} disabled aria-describedby={errorLink} />
                 )}
               </p>
               <p>
                 <label htmlFor="phone">Phone</label>
                 <br />
-                <input id="phone" placeholder="03001234567" value={form.phone} onChange={update("phone")} />
+                <input
+                  id="phone"
+                  placeholder="03001234567"
+                  value={form.phone}
+                  onChange={update("phone")}
+                  aria-describedby={errorLink}
+                  aria-invalid={error !== "" ? true : undefined}
+                />
               </p>
               <p>
                 <label htmlFor="area">Area</label>
                 <br />
-                <select id="area" value={form.area} onChange={update("area")}>
+                <select
+                  id="area"
+                  value={form.area}
+                  onChange={update("area")}
+                  aria-describedby={errorLink}
+                  aria-invalid={error !== "" ? true : undefined}
+                >
                   {AREAS.map((area) => (
                     <option key={area} value={area}>
                       {area}
@@ -208,12 +239,23 @@ export default function FamiliesPage() {
                   step={1}
                   value={form.members}
                   onChange={update("members")}
+                  aria-describedby={errorLink}
+                  aria-invalid={error !== "" ? true : undefined}
                 />
               </p>
               <p>
                 <label htmlFor="income">Monthly income (rupees)</label>
                 <br />
-                <input id="income" type="number" min={0} step={1} value={form.income} onChange={update("income")} />
+                <input
+                  id="income"
+                  type="number"
+                  min={0}
+                  step={1}
+                  value={form.income}
+                  onChange={update("income")}
+                  aria-describedby={errorLink}
+                  aria-invalid={error !== "" ? true : undefined}
+                />
               </p>
             </div>
             <p className="actions">
@@ -236,7 +278,11 @@ export default function FamiliesPage() {
             </p>
           </form>
 
-          {error !== "" ? <p role="alert">{error}</p> : null}
+          {error !== "" ? (
+            <p id="form-error" role="alert">
+              {error}
+            </p>
+          ) : null}
           {savedMessage !== "" ? <p role="status">{savedMessage}</p> : null}
         </section>
 
@@ -256,54 +302,60 @@ export default function FamiliesPage() {
           {!loading && families.length > 0 ? (
             <div className="table-wrap">
               <table>
+                <caption className="sr-only">Saved families</caption>
                 <thead>
-                <tr>
-                  <th>Head of family</th>
-                  <th>CNIC</th>
-                  <th>Phone</th>
-                  <th>Area</th>
-                  <th>Members</th>
-                  <th>Income</th>
-                  <th>Status</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {families.map((family, index) => (
-                  <tr key={`${family.cnic}-${index}`}>
-                    <td>{family.name}</td>
-                    <td>{maskCnic(family.cnic)}</td>
-                    <td>{family.phone}</td>
-                    <td>{family.area}</td>
-                    <td>{family.members}</td>
-                    <td>Rs {family.income}</td>
-                    <td>
-                      <span className={`badge badge-${family.status}`}>{STATUS_LABEL[family.status]}</span>
-                    </td>
-                    <td>
-                      <div className="actions">
-                        <button type="button" className="secondary" disabled={saving} onClick={() => startEditing(family)}>
-                          Edit
-                        </button>
-                        {family.status === "review" ? (
-                          <>
-                            <button type="button" disabled={saving} onClick={() => handleReview(family, "approve")}>
-                              Approve
-                            </button>
-                            <button
-                              type="button"
-                              className="danger"
-                              disabled={saving}
-                              onClick={() => handleReview(family, "reject")}
-                            >
-                              Reject
-                            </button>
-                          </>
-                        ) : null}
-                      </div>
-                    </td>
+                  <tr>
+                    <th scope="col">Head of family</th>
+                    <th scope="col">CNIC</th>
+                    <th scope="col">Phone</th>
+                    <th scope="col">Area</th>
+                    <th scope="col">Members</th>
+                    <th scope="col">Income</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Actions</th>
                   </tr>
-                ))}
+                </thead>
+                <tbody>
+                  {families.map((family, index) => (
+                    <tr key={`${family.id}-${index}`}>
+                      <td>{family.name}</td>
+                      <td>{maskCnic(family.cnic)}</td>
+                      <td>{family.phone}</td>
+                      <td>{family.area}</td>
+                      <td>{family.members}</td>
+                      <td>Rs {family.income}</td>
+                      <td>
+                        <span className={`badge badge-${family.status}`}>{STATUS_LABEL[family.status]}</span>
+                      </td>
+                      <td>
+                        <div className="actions">
+                          <button
+                            type="button"
+                            className="secondary"
+                            disabled={saving}
+                            onClick={() => startEditing(family)}
+                          >
+                            Edit
+                          </button>
+                          {family.status === "review" ? (
+                            <>
+                              <button type="button" disabled={saving} onClick={() => handleReview(family, "approve")}>
+                                Approve
+                              </button>
+                              <button
+                                type="button"
+                                className="danger"
+                                disabled={saving}
+                                onClick={() => handleReview(family, "reject")}
+                              >
+                                Reject
+                              </button>
+                            </>
+                          ) : null}
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
                 </tbody>
               </table>
             </div>

@@ -1,40 +1,23 @@
 import { json, numeric, readBody, READ_ERROR, text } from "@/lib/api";
+import { canReviewNow, reviewAuditFor } from "@/lib/auth";
 import { mutateDesk, readDesk } from "@/lib/db";
-import { maskCnic } from "@/lib/ration-desk";
-import type { Family, RationDesk } from "@/lib/ration-desk";
+import { familyList, findFamilyById } from "@/lib/db-map";
 
 export const dynamic = "force-dynamic";
 
-type Saved = { families?: Family[] };
+const MISSING_ID = "Choose a family from the list and try again.";
+const UNKNOWN_ID = "No family is saved with that id. Refresh the list and try again.";
 
-type FoundFamily = { family: Family } | { error: string };
-
-function findFamily(desk: RationDesk, maskedCnic: string): FoundFamily {
-  const data = desk.getData() as Saved;
-  const wanted = maskedCnic.trim();
-  const matches = (data.families ?? []).filter((family) => maskCnic(family.cnic) === wanted);
-
-  if (matches.length === 1) return { family: matches[0] };
-  if (matches.length === 0) {
-    return { error: `No family is registered with CNIC ${maskCnic(wanted)}` };
-  }
-  return { error: "More than one family has this masked CNIC. Refresh the list and try again." };
+function idText(value: unknown): string {
+  if (typeof value === "number" && Number.isInteger(value)) return String(value);
+  if (typeof value === "string") return value.trim();
+  return "";
 }
 
 export async function GET() {
   try {
     const desk = await readDesk();
-    const data = desk.getData() as Saved;
-    const families = (data.families ?? []).map((family) => ({
-      name: family.name,
-      cnic: maskCnic(family.cnic),
-      phone: family.phone,
-      area: family.area,
-      members: family.members,
-      income: family.income,
-      status: family.status,
-    }));
-    return json({ ok: true, families });
+    return json({ ok: true, families: familyList(desk.getData()) });
   } catch {
     return json({ ok: false, error: READ_ERROR }, 503);
   }
@@ -49,11 +32,16 @@ export async function POST(request: Request) {
   const action = text(input.action);
 
   if (action === "edit") {
-    const result = await mutateDesk((desk) => {
-      const found = findFamily(desk, text(input.cnic));
-      if ("error" in found) return { ok: false, error: found.error };
+    const id = idText(input.id);
+    if (id === "") {
+      return json({ ok: false, error: MISSING_ID }, 400);
+    }
 
-      return desk.editFamily(found.family.cnic, {
+    const result = await mutateDesk((desk) => {
+      const family = findFamilyById(desk.getData(), id);
+      if (!family) return { ok: false, error: UNKNOWN_ID };
+
+      return desk.editFamily(family.cnic, {
         name: text(input.name),
         phone: text(input.phone),
         area: text(input.area),
@@ -71,13 +59,25 @@ export async function POST(request: Request) {
       return json({ ok: false, error: "Decision must be approve or reject" }, 400);
     }
 
-    const result = await mutateDesk((desk) => {
-      const found = findFamily(desk, text(input.cnic));
-      if ("error" in found) return { ok: false, error: found.error };
+    const guard = canReviewNow();
+    if (!guard.ok) {
+      return json({ ok: false, error: guard.error }, 403);
+    }
 
-      return desk.reviewFamily(found.family.cnic, decision);
+    const id = idText(input.id);
+    if (id === "") {
+      return json({ ok: false, error: MISSING_ID }, 400);
+    }
+
+    const audit = reviewAuditFor(decision);
+    const result = await mutateDesk((desk) => {
+      const family = findFamilyById(desk.getData(), id);
+      if (!family) return { ok: false, error: UNKNOWN_ID };
+
+      return desk.reviewFamily(family.cnic, decision);
     });
 
+    if (result.ok && audit) return json({ ...result, audit });
     return json(result);
   }
 

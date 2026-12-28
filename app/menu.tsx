@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
 
 const LINKS = [
@@ -10,8 +13,42 @@ const LINKS = [
 
 export type Screen = (typeof LINKS)[number]["href"];
 
+type SessionInfo = {
+  preview: boolean;
+  user: { email: string; role: "supervisor" | "volunteer" } | null;
+};
+
+async function loadSession(): Promise<SessionInfo> {
+  const response = await fetch("/api/session", { cache: "no-store" });
+  const body = (await response.json()) as { ok?: boolean } & Partial<SessionInfo>;
+  if (!body.ok) throw new Error("No session");
+  return { preview: Boolean(body.preview), user: body.user ?? null };
+}
+
+function describeSession(session: SessionInfo): string {
+  if (session.user === null) return session.preview ? "Preview mode" : "Not signed in";
+  const who = `${session.user.email} · ${session.user.role}`;
+  return session.preview ? `Preview · ${who}` : who;
+}
+
 /** The menu on every screen. `current` is the screen the user is on. */
 export default function Menu({ current }: { current: Screen }) {
+  const [session, setSession] = useState<SessionInfo | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    loadSession()
+      .then((next) => {
+        if (active) setSession(next);
+      })
+      .catch(() => {
+        if (active) setSession(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   return (
     <header className="menu">
       <div className="menu-inner">
@@ -33,6 +70,11 @@ export default function Menu({ current }: { current: Screen }) {
             </Link>
           ))}
         </nav>
+        {session !== null ? (
+          <span className="user-chip" aria-label="Signed-in user">
+            {describeSession(session)}
+          </span>
+        ) : null}
       </div>
     </header>
   );

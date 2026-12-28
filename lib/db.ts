@@ -28,6 +28,7 @@ function connection(): ReturnType<typeof postgres> {
 }
 
 async function loadRows(db: ISql) {
+  // The id is loaded so the screen can edit and review a family by id, never by its masked CNIC.
   const families = await db<FamilyRow[]>`
     select id, cnic, name, phone, area, members, income, status
     from families

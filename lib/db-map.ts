@@ -2,7 +2,7 @@ import { ITEMS, createRationDesk, maskCnic } from "./ration-desk";
 import type { Family, Item, Status } from "./ration-desk";
 
 export type FamilyRow = {
-  id: number;
+  id: number | string;
   cnic: string;
   name: string;
   phone: string;
@@ -18,7 +18,7 @@ export type StockRow = {
 };
 
 export type DistributionRow = {
-  id: number;
+  id: number | string;
   slip: string;
   cnic: string;
   given_on: string;
@@ -30,6 +30,21 @@ export type DistributionRow = {
 };
 
 export type FamilyInsert = Omit<FamilyRow, "id">;
+
+/** A family saved in the desk, with the database id kept beside it for the screen. */
+export type DeskFamily = Family & { id: number | string };
+
+/** What the Families list sends to the browser: the id plus masked CNIC only. */
+export type FamilyListItem = {
+  id: number | string;
+  name: string;
+  cnic: string;
+  phone: string;
+  area: string;
+  members: number;
+  income: number;
+  status: Status;
+};
 export type DistributionInsert = Omit<DistributionRow, "id">;
 
 export type DeskRows = {
@@ -51,7 +66,7 @@ type SavedDistribution = {
 };
 
 type SavedShape = {
-  families?: Family[];
+  families?: DeskFamily[];
   stock?: Record<string, number>;
   distributions?: SavedDistribution[];
 };
@@ -66,8 +81,26 @@ function emptyStock(): Record<Item, number> {
   return stock;
 }
 
-function toDeskFamily(row: FamilyRow): Family {
+function toId(value: number | string): number | string {
+  if (typeof value === "number") return value;
+  const text = String(value).trim();
+  if (/^\d+$/.test(text)) {
+    const number = Number(text);
+    if (Number.isSafeInteger(number)) return number;
+  }
+  return text;
+}
+
+function compareIds(a: number | string, b: number | string): number {
+  const left = Number(a);
+  const right = Number(b);
+  if (Number.isFinite(left) && Number.isFinite(right)) return left - right;
+  return String(a).localeCompare(String(b));
+}
+
+function toDeskFamily(row: FamilyRow): DeskFamily {
   return {
+    id: toId(row.id),
     name: row.name,
     cnic: row.cnic,
     phone: row.phone,
@@ -107,9 +140,9 @@ export function rowsToDeskData(rows: {
 
   return {
     version: 1,
-    families: [...rows.families].sort((a, b) => a.id - b.id).map(toDeskFamily),
+    families: [...rows.families].sort((a, b) => compareIds(a.id, b.id)).map(toDeskFamily),
     stock,
-    distributions: [...rows.distributions].sort((a, b) => a.id - b.id).map(toDeskDistribution),
+    distributions: [...rows.distributions].sort((a, b) => compareIds(a.id, b.id)).map(toDeskDistribution),
   };
 }
 
@@ -162,4 +195,34 @@ export function lastSlipByMonth(rows: DistributionInsert[]): SlipCounterRow[] {
 
 export function maskFamilyRows(rows: FamilyRow[]): FamilyRow[] {
   return rows.map((row) => ({ ...row, cnic: maskCnic(row.cnic) }));
+}
+
+/** The saved families with their database ids, in saved order. */
+export function savedFamilies(data: unknown): DeskFamily[] {
+  const saved = (data ?? {}) as SavedShape;
+  return Array.isArray(saved.families) ? saved.families : [];
+}
+
+/** Finds one saved family by its unique id, never by the masked CNIC. */
+export function findFamilyById(data: unknown, id: number | string): DeskFamily | undefined {
+  const wanted = String(id).trim();
+  if (wanted === "") return undefined;
+  return savedFamilies(data).find((family) => family.id !== undefined && String(family.id) === wanted);
+}
+
+/**
+ * The Families list: every family with its id and a masked CNIC.
+ * Two families that share a mask still have different ids.
+ */
+export function familyList(data: unknown): FamilyListItem[] {
+  return savedFamilies(data).map((family) => ({
+    id: family.id,
+    name: family.name,
+    cnic: maskCnic(family.cnic),
+    phone: family.phone,
+    area: family.area,
+    members: family.members,
+    income: family.income,
+    status: family.status,
+  }));
 }
