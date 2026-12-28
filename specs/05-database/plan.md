@@ -26,7 +26,7 @@ Keep every rule in `lib/ration-desk.ts` and keep the contract unchanged. Add a s
 | app/distribution/page.tsx | Changed | Give ration through the API; list today's rations |
 | app/report/page.tsx | Changed | Build the report and CSV from the API |
 | tests/05-database.test.ts | New | Tests for the mapping, slip counter, masking and setup SQL |
-| .env.example | Changed | Supabase `DATABASE_URL` name only; no value, no Neon lines |
+| .env.example | Changed | Neon `DATABASE_URL` name only; no value |
 | package.json, package-lock.json | Changed | Adds the Postgres client, only with approval |
 | lib/ration-desk.ts | Unchanged | All rules and the contract stay as they are |
 | AGENTS.md | Unchanged | No new contract input or output, so section 10 stays as it is |
@@ -96,24 +96,24 @@ All old tests in `tests/01` to `tests/04` stay unchanged and must pass without a
 - **Two devices at once:** two saves could break R7 or R21. The advisory lock plus the unique CNIC and slip constraints protect both.
 - **Half-saved data:** a crash between stock and ration writes would be wrong. Load, rule and save run in one transaction.
 - **Full CNIC leak:** the API must return masked rows only; check every response and the CSV by hand.
-- **Free Supabase pause:** the first request after a quiet period is slow. Show a loading state, then a clear retry message.
+- **Free Neon pause:** the first request after a quiet period is slow. Show a loading state, then a clear retry message.
 - **Next.js 16.5.1:** read the guides in `node_modules/next/dist/docs/` before writing route handlers and pages.
 - **New package:** the Postgres client needs your approval before `npm install`.
 - **Old browser data:** it is not migrated; the database becomes the only source, as recorded in the spec.
 
-## Change 2: shared database (R32 to R38)
+## Level 2: shared database (R32 to R38)
 
 ### Setup
-1. Create a Supabase project on the free plan in a region close to Pakistan (for example Singapore).
-2. Run `db/schema.sql` in the Supabase SQL editor.
-3. Put the Supabase connection string in `.env.local` as `DATABASE_URL=...` (never commit it), and add the same value to the Vercel project's environment variables.
+1. Create a Neon project on the free plan in a region close to Pakistan (for example Singapore).
+2. Run `db/schema.sql` in the Neon SQL editor.
+3. Put the Neon connection string in `.env.local` as `DATABASE_URL=...` (never commit it), and add the same value to the Vercel project's environment variables.
 4. Install the Postgres client after approval, and commit `package.json` and `package-lock.json`.
 5. Open the live link on two devices and check the same data on both.
 
 ### Commit points
-- `Change 2: specs updated` after this plan and the tasks are approved.
-- `Change 2: tests (failing)` after the new tests are written and red.
-- One commit per green task after that, and a final `Change 2: shared database`.
+- `Level 2: specs updated` after this plan and the tasks are approved.
+- `Level 2: tests (failing)` after the new tests are written and red.
+- One commit per green task after that, and a final `Level 2: shared database`.
 
 ### Checks before the PR
 - `npm test` passes with no database settings.

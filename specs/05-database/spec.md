@@ -1,7 +1,7 @@
 # Spec: Shared database
 
 - Feature: 05 Database
-- Status: Draft
+- Status: Done
 <!-- Draft = being written. Checked = you checked it against the brief. Done = merged. -->
 
 > A spec says WHAT and WHY. Do not write code, file names or libraries here.
@@ -18,7 +18,7 @@ Today every browser keeps its own copy, so a second device sees an empty desk, a
 
 ## 3. Rules
 - R32: Families, stock, rations and the last slip number are kept in one shared database, as separate records (one record per family, one per item, one per ration), not as one big text field. Every device that opens the app reads and writes that same database.
-- R33: The database only stores and returns data. Every rule from R1 to R31 still decides what is accepted: the same checks, status, 30-day limit, package sizes, low-stock warning, masked CNIC, report numbers and slip format. No rule moves into the database.
+- R33: The database only stores and returns data. Every feature and client-change rule still decides what is accepted: the same checks, status, 30-day limit, package sizes, low-stock warning, masked CNIC, report numbers and slip format. No rule moves into the database.
 - R34: The full CNIC is stored so the desk can stop duplicates, but the browser never receives it. Screens, messages and the CSV show only the masked CNIC (R9, R17, R26).
 - R35: A save is all or nothing. If the database cannot be reached or a save fails, the action is refused with one clear message, and nothing is half-saved: no family, no stock change, no ration, no slip number. A retry starts clean.
 - R36: Slip numbers keep counting in the shared database. The last number for the current month is saved, so after a restart the next ration continues from it, and a new month starts at 001. A refused ration does not use a number (R21).
@@ -30,7 +30,7 @@ Today every browser keeps its own copy, so a second device sees an empty desk, a
 - R32-b: Given stock is 0, when 40 kg of flour is added on device A, then device B shows flour 40 kg.
 - R32-c: Given an eligible family and enough stock, when ration is given on device A on `2026-12-14`, then device B shows the reduced stock, the same Home count for that date and the same slip in the `2026-12` report.
 - R32-d: Given families, stock and rations are saved, when the browser's data is cleared or a private window is opened, then the same families, stock, rations and slip numbers still load.
-- R33-a: Given no database is available, when the rule tests for R1 to R31 run, then they all pass without a database.
+- R33-a: Given no database is available, when the rule tests for R1 to R36 run, then they all pass without a database.
 - R34-a: Given a saved family with CNIC `42101-1234567-1`, when the Families screen and the monthly CSV are checked, then only `42101-*******-1` appears and the full CNIC does not.
 - R35-a: Given the database cannot be reached, when a volunteer registers a family, then one clear error is shown, the number of saved families does not change, and no family is saved.
 - R35-b: Given the database fails while a ration is being saved, when the screen reloads, then the stock is unchanged, no slip number is used and no ration appears.
@@ -58,17 +58,18 @@ Today every browser keeps its own copy, so a second device sees an empty desk, a
 - Editing or deleting families, stock history or a ration after it is saved.
 - Offline mode, local caching or a queue of changes for later.
 - Backups or exports beyond the monthly CSV.
-- Any change to rules R1 to R31.
+- Any change to rules R1 to R36.
 
 ## 7. Questions and client answers
 | Question | Client's answer |
 |---|---|
-| Where is the shared database? | Supabase (Postgres). The card's Neon setup is replaced by Supabase, chosen by the client. |
+| Where is the shared database? | Neon (Postgres), connected through the `DATABASE_URL` environment variable. |
 | Do two devices need live updates, or is a refresh enough? | A refresh or opening a screen is enough. Chosen by the developer. |
 | What happens to data already saved in a browser? | It is not moved automatically; the shared database becomes the only source after this change. Chosen by the developer. |
-| Does this change any old rule? | No. R1 to R31 stay the same and are tested without a database. |
+| Does this change any old rule? | No. R1 to R36 stay the same and are tested without a database. |
 | Is login needed for the database? | No. Login is not part of this change. |
 | What if the free database pauses? | The first request is slower; the screen waits, then shows the data or one clear error and allows a retry. |
 
 ## 8. Change log
-- v1 (2026-12-14): first version, Change 2, shared database (Supabase replaces the card's Neon setup).
+- v1 (2026-12-14): first version, shared database.
+- v2 (2026-12-28): Neon (Postgres) is the final database provider; schema applied and app connected via `DATABASE_URL`.

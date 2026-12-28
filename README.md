@@ -1,33 +1,33 @@
 # Ration Desk
 
-<!-- Fill this in at the end. Keep it short. -->
+**Live app:** https://ration-management-system-rms.vercel.app
 
-**Live app:** (your Vercel link)
-
-## What it does
-Write 2 or 3 lines.
+A web app for a welfare desk in Karachi. Volunteers register families, check and correct stock, give monthly ration with a slip number, and download a monthly report. A supervisor can approve or reject families that are in review.
 
 ## Features
-- [ ] Feature 1: Families
-- [ ] Feature 2: Stock
-- [ ] Feature 3: Distribution day
-- [ ] Feature 4: Monthly report
-- [ ] Change 1
-- [ ] Change 2
-- [ ] Optional level 2: database
-- [ ] Optional level 3: login
+- [x] Feature 1: Families
+- [x] Feature 2: Stock
+- [x] Feature 3: Distribution day
+- [x] Feature 4: Monthly report
+- [x] Change 1: new look and Home summary
+- [x] Change 2: supervisor review and editing families
+- [x] Optional level 2: database (Neon Postgres)
+- [ ] Optional level 3: login and roles
 
 ## How to run it
 ```
 npm install
 npm run dev
 ```
-Then open http://localhost:3000
+Then open http://localhost:3000.
 
 ## How to run the tests
 ```
 npm test
 ```
 
+## Database
+The shared database is Neon Postgres. Copy `.env.example` to `.env.local`, set `DATABASE_URL`, and run `db/schema.sql` once in the Neon SQL editor.
+
 ## Made by
-Your name, roll no. SMIT BootCamp 8.0
+Saleh Mustufa, SMIT BootCamp 8.0
