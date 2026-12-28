@@ -11,9 +11,6 @@ next-env.d.ts
 .env
 .env*.local
 
-# GitHub Actions workflows (require OAuth workflow scope to push)
-.github/workflows/
-
 # Other
 .vercel
 coverage/
