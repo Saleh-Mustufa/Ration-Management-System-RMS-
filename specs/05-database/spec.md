@@ -17,32 +17,34 @@ Today every browser keeps its own copy, so a second device sees an empty desk, a
 - As the lead, I want every old rule to keep working exactly as before, so that saving data does not change who is eligible or what a family gets.
 
 ## 3. Rules
-- R32: Families, stock, rations and the last slip number are kept in one shared database, as separate records (one record per family, one per item, one per ration), not as one big text field. Every device that opens the app reads and writes that same database.
-- R33: The database only stores and returns data. Every feature and client-change rule still decides what is accepted: the same checks, status, 30-day limit, package sizes, low-stock warning, masked CNIC, report numbers and slip format. No rule moves into the database.
-- R34: The full CNIC is stored so the desk can stop duplicates, but the browser never receives it. Screens, messages and the CSV show only the masked CNIC (R9, R17, R26).
-- R35: A save is all or nothing. If the database cannot be reached or a save fails, the action is refused with one clear message, and nothing is half-saved: no family, no stock change, no ration, no slip number. A retry starts clean.
-- R36: Slip numbers keep counting in the shared database. The last number for the current month is saved, so after a restart the next ration continues from it, and a new month starts at 001. A refused ration does not use a number (R21).
-- R37: The same CNIC can never be saved twice, even when two devices try at the same moment. One family is saved and the other attempt is refused as a duplicate (R7).
-- R38: The database tables are made by SQL that is kept in the repository. A fresh setup starts with stock 0 for the five items, no families and no rations. Running the setup again does not erase saved data.
+- R40: Families, stock, rations and the last slip number are kept in one shared database, as separate records (one record per family, one per item, one per ration), not as one big text field. Every device that opens the app reads and writes that same database.
+- R41: The database only stores and returns data. Every feature and client-change rule still decides what is accepted: the same checks, status, 30-day limit, package sizes, low-stock warning, masked CNIC, report numbers and slip format. No rule moves into the database.
+- R42: The full CNIC is stored so the desk can stop duplicates, but the browser never receives it. Screens, messages and the CSV show only the masked CNIC (R9, R17, R26). Each family is identified to the screen by its database `id`, never by the masked CNIC, so two families that share a masked CNIC are still listed, edited and reviewed separately.
+- R43: A save is all or nothing. If the database cannot be reached or a save fails, the action is refused with one clear message, and nothing is half-saved: no family, no stock change, no ration, no slip number. A retry starts clean.
+- R44: Slip numbers keep counting in the shared database. The last number for the current month is saved, so after a restart the next ration continues from it, and a new month starts at 001. A refused ration does not use a number (R21).
+- R45: The same CNIC can never be saved twice, even when two devices try at the same moment. One family is saved and the other attempt is refused as a duplicate (R7).
+- R46: The database tables are made by SQL that is kept in the repository. A fresh setup starts with stock 0 for the five items, no families and no rations. Running the setup again does not erase saved data.
 
 ## 4. Acceptance criteria
-- R32-a: Given the desk is empty, when a family (Fatima Bibi, `42101-1234567-1`, eligible) is registered on device A, then opening the Families screen on device B shows Fatima Bibi with the same status and the masked CNIC `42101-*******-1`.
-- R32-b: Given stock is 0, when 40 kg of flour is added on device A, then device B shows flour 40 kg.
-- R32-c: Given an eligible family and enough stock, when ration is given on device A on `2026-12-14`, then device B shows the reduced stock, the same Home count for that date and the same slip in the `2026-12` report.
-- R32-d: Given families, stock and rations are saved, when the browser's data is cleared or a private window is opened, then the same families, stock, rations and slip numbers still load.
-- R33-a: Given no database is available, when the rule tests for R1 to R36 run, then they all pass without a database.
-- R34-a: Given a saved family with CNIC `42101-1234567-1`, when the Families screen and the monthly CSV are checked, then only `42101-*******-1` appears and the full CNIC does not.
-- R35-a: Given the database cannot be reached, when a volunteer registers a family, then one clear error is shown, the number of saved families does not change, and no family is saved.
-- R35-b: Given the database fails while a ration is being saved, when the screen reloads, then the stock is unchanged, no slip number is used and no ration appears.
-- R36-a: Given the last slip of December 2026 is `2026-12-003`, when the app restarts and an eligible family gets ration on `2026-12-20`, then the slip is `2026-12-004`.
-- R36-b: Given the last slip of December 2026 is `2026-12-003`, when the first ration of January 2027 is given, then the slip is `2027-01-001`.
-- R37-a: Given no family has CNIC `42101-1234567-1`, when two devices register that CNIC at nearly the same moment, then one is accepted, the other is refused as a duplicate, and exactly one family is saved.
-- R38-a: Given the setup SQL is run on an empty database, when the app opens, then the five items show 0 stock, 0 families are registered and 0 rations are recorded.
-- R38-b: Given families, stock and rations are already saved, when the setup SQL is run again, then the saved families, stock and rations stay.
+- R40-a: Given the desk is empty, when a family (Fatima Bibi, `42101-1234567-1`, eligible) is registered on device A, then opening the Families screen on device B shows Fatima Bibi with the same status and the masked CNIC `42101-*******-1`.
+- R40-b: Given stock is 0, when 40 kg of flour is added on device A, then device B shows flour 40 kg.
+- R40-c: Given an eligible family and enough stock, when ration is given on device A on `2026-12-14`, then device B shows the reduced stock, the same Home count for that date and the same slip in the `2026-12` report.
+- R40-d: Given families, stock and rations are saved, when the browser's data is cleared or a private window is opened, then the same families, stock, rations and slip numbers still load.
+- R41-a: Given no database is available, when the rule tests for R1 to R39 run, then they all pass without a database.
+- R42-a: Given a saved family with CNIC `42101-1234567-1`, when the Families screen and the monthly CSV are checked, then only `42101-*******-1` appears and the full CNIC does not.
+- R42-b: Given two families with different CNICs that mask the same (`42101-1111111-1` and `42101-2222222-1`), when the Families list is loaded, then both appear with different `id` values and the same masked CNIC, and an edit or review by `id` reaches only the chosen family and never exposes a full CNIC.
+- R43-a: Given the database cannot be reached, when a volunteer registers a family, then one clear error is shown, the number of saved families does not change, and no family is saved.
+- R43-b: Given the database fails while a ration is being saved, when the screen reloads, then the stock is unchanged, no slip number is used and no ration appears.
+- R44-a: Given the last slip of December 2026 is `2026-12-003`, when the app restarts and an eligible family gets ration on `2026-12-20`, then the slip is `2026-12-004`.
+- R44-b: Given the last slip of December 2026 is `2026-12-003`, when the first ration of January 2027 is given, then the slip is `2027-01-001`.
+- R45-a: Given no family has CNIC `42101-1234567-1`, when two devices register that CNIC at nearly the same moment, then one is accepted, the other is refused as a duplicate, and exactly one family is saved.
+- R46-a: Given the setup SQL is run on an empty database, when the app opens, then the five items show 0 stock, 0 families are registered and 0 rations are recorded.
+- R46-b: Given families, stock and rations are already saved, when the setup SQL is run again, then the saved families, stock and rations stay.
 
 ## 5. Edge cases
 - The free database may pause after a few quiet minutes; the first request after that is slower. The screen shows a loading state, then the data or one clear error, and the volunteer can retry.
-- Two volunteers may save at the same time. The database decides the duplicate CNIC (R37) and the next slip (R36); no two rations get the same slip.
+- Two volunteers may save at the same time. The database decides the duplicate CNIC (R45) and the next slip (R44); no two rations get the same slip.
+- Two families can share a masked CNIC. The list and the edit/review actions use the unique database `id`, never the mask, so the old "More than one family has this masked CNIC" block cannot happen.
 - A failed save must not leave stock reduced without a ration, or a slip number used without a ration.
 - Clearing browser data, a private window, another browser and another device all show the same shared desk.
 - The online test runner has no database settings. The tests and the build must not connect to the database when they start; the app connects only when a request needs data.
@@ -52,13 +54,13 @@ Today every browser keeps its own copy, so a second device sees an empty desk, a
 - Old data already saved in a browser is not merged into the database; from this change on, the shared database is the only source.
 
 ## 6. Not included
-- Login, user accounts, roles or per-volunteer permissions.
+- Login, user accounts, roles or per-volunteer permissions here (Optional Level 3 is a separate change; see specs/06-login/spec.md).
 - Live push updates; a device sees new data when it opens or refreshes a screen.
 - Moving old browser data into the database.
 - Editing or deleting families, stock history or a ration after it is saved.
 - Offline mode, local caching or a queue of changes for later.
 - Backups or exports beyond the monthly CSV.
-- Any change to rules R1 to R36.
+- Any change to rules R1 to R39.
 
 ## 7. Questions and client answers
 | Question | Client's answer |
@@ -66,10 +68,11 @@ Today every browser keeps its own copy, so a second device sees an empty desk, a
 | Where is the shared database? | Neon (Postgres), connected through the `DATABASE_URL` environment variable. |
 | Do two devices need live updates, or is a refresh enough? | A refresh or opening a screen is enough. Chosen by the developer. |
 | What happens to data already saved in a browser? | It is not moved automatically; the shared database becomes the only source after this change. Chosen by the developer. |
-| Does this change any old rule? | No. R1 to R36 stay the same and are tested without a database. |
+| Does this change any old rule? | No. R1 to R39 stay the same and are tested without a database. |
 | Is login needed for the database? | No. Login is not part of this change. |
 | What if the free database pauses? | The first request is slower; the screen waits, then shows the data or one clear error and allows a retry. |
 
 ## 8. Change log
 - v1 (2026-12-14): first version, shared database.
 - v2 (2026-12-28): Neon (Postgres) is the final database provider; schema applied and app connected via `DATABASE_URL`.
+- v3 (2026-12-28): Level 2 rules renumbered R40 to R46 to stop the collision with Change 2 rules R32 to R36. Edit and review now use the family's database `id` so families with the same masked CNIC stay separate (R42).

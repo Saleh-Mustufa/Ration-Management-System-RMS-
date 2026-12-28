@@ -6,7 +6,7 @@
 
 Keep a red test file uncommitted until the code task that makes it pass is green, then commit both (AGENTS.md §7).
 
-- [x] 1 (R1): Create branch `01-families`, the test file with its valid-family helper, and the 4 R1 tests | Files: tests/01-families.test.ts | Done when: `npm test` shows 4 failing R1 tests and `tests/setup.test.ts` still passes
+- [x] 1 (R1): Create branch `feature/01-families`, the test file with its valid-family helper, and the 4 R1 tests | Files: tests/01-families.test.ts | Done when: `npm test` shows 4 failing R1 tests and `tests/setup.test.ts` still passes
 - [x] 2 (R2): Write the 9 R2 tests | Files: tests/01-families.test.ts | Done when: `npm test` shows 9 failing R2 tests
 - [x] 3 (R3): Write the 5 R3 tests | Files: tests/01-families.test.ts | Done when: `npm test` shows 5 failing R3 tests
 - [x] 4 (R4): Write the 5 R4 tests | Files: tests/01-families.test.ts | Done when: `npm test` shows 5 failing R4 tests
@@ -22,7 +22,7 @@ Keep a red test file uncommitted until the code task that makes it pass is green
 - [x] 14 (R3): Add the phone check after the CNIC check | Files: lib/ration-desk.ts | Done when: the R3 tests pass
 - [x] 15 (R4, R5, R6): Add the area, members and income checks in that order | Files: lib/ration-desk.ts | Done when: the R4, R5 and R6 tests pass
 - [x] 16 (R7, R10): Add the duplicate-CNIC check last and make a refused save leave the data unchanged | Files: lib/ration-desk.ts | Done when: the R7 and R10 tests pass
-- [x] 17 (R9): Build `maskCnic` for saved families | Files: lib/ration-desk.ts | Done when: the R9 tests pass and all 51 tests in `tests/01-families.test.ts` are green
+- [x] 17 (R9): Build `maskCnic` for saved families | Files: lib/ration-desk.ts | Done when: the R9 tests pass and all 74 tests in `tests/01-families.test.ts` are green
 - [x] 18 (R9, R10): Build the `/families` screen with the form, one error message, status, masked list, localStorage save/reload, and a home-page link | Files: app/families/page.tsx, app/page.tsx | Done when: by hand, a refused save shows one message and adds nothing, a valid save shows the status, the list shows only masked CNICs, data survives a refresh, and `npm run build` passes
 - [x] Last: run `npm test` and `npm run build`, set the spec status to Done | Done when: both are green
 
@@ -33,6 +33,7 @@ Keep a red test file uncommitted until the code task that makes it pass is green
 - [x] 21 (R27): Build the shared menu and style | Files: app/menu.tsx, app/globals.css | Done when: `npm run build` passes
 - [x] 22 (R27 to R30): Build the new Home screen | Files: app/page.tsx | Done when: the R27-c test passes and, by hand, the three numbers match the saved data
 - [x] 23 (R27): Give the Families screen the new look | Files: app/families/page.tsx | Done when: the R27-a test passes and, by hand, saving works and only masked CNICs appear
+- [x] 23a (Change 2 fix, R32/R33/R42): Use the saved family `id` for edit and review instead of the masked CNIC, so two families with the same mask stay separate | Files: lib/db-map.ts, app/api/families/route.ts, app/families/page.tsx | Done when: the R42-b test passes and no full CNIC appears in the list
 
 ## Change 2: supervisor review and editing
 
@@ -40,3 +41,15 @@ Keep a red test file uncommitted until the code task that makes it pass is green
 - [x] 25 (R32): Build `reviewFamily` | Files: lib/ration-desk.ts | Done when: the R32 tests pass
 - [x] 26 (R33, R34): Build `editFamily` with the registration checks | Files: lib/ration-desk.ts | Done when: the R33 and R34 tests pass and the old family tests still pass
 - [x] 27 (R32 to R34): Add Approve, Reject and Edit to the Families screen | Files: app/families/page.tsx | Done when: by hand, both decisions and an edit are saved, a bad edit shows one message, and only masked CNICs appear
+
+## Change 3: UI polish and responsive layout
+
+- [x] 28 (R38): Write the responsive layout checks | Files: tests/01-ui.test.ts | Done when: the tests run and fail until the shell and style are updated
+- [x] 29 (R38): Tighten the look and add phone breakpoints | Files: app/globals.css, app/menu.tsx | Done when: by hand at laptop and phone width, the menu stays reachable, cards and fields stack, and tables scroll inside their panel
+- [x] 30 (R38): Update each screen for both sizes | Files: app/page.tsx, app/families/page.tsx, app/stock/page.tsx, app/distribution/page.tsx, app/report/page.tsx | Done when: the R38 checks pass and `npm run build` passes
+
+## Change 4: accessibility polish
+
+- [x] 31 (R39): Write the skip link and table checks | Files: tests/01-ui.test.ts | Done when: the tests run and fail until the skip link and captions are added
+- [x] 32 (R39): Add the skip link and main content id | Files: app/layout.tsx, app/page.tsx, app/families/page.tsx, app/stock/page.tsx, app/distribution/page.tsx, app/report/page.tsx, app/globals.css | Done when: keyboard Tab shows the skip link and it moves to the main content
+- [x] 33 (R39): Add table captions, header scopes and form error links | Files: app/families/page.tsx, app/stock/page.tsx, app/distribution/page.tsx, app/report/page.tsx | Done when: the R39 checks pass, `npm test` is green and `npm run build` passes

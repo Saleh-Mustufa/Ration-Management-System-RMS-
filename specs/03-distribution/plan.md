@@ -11,8 +11,8 @@ Keep the distribution rules in the rules file and reuse the package helper from 
 | File | New or changed | What it does |
 |---|---|---|
 | lib/ration-desk.ts | changed | Keeps a list of rations; distribute; saves rations in getData |
-| tests/03-distribution.test.ts | new | 25 tests, one for every acceptance criterion |
-| app/distribution/page.tsx | new | The distribution screen: CNIC, today's date, one message, today's slips |
+| tests/03-distribution.test.ts | new | 32 tests, one for every acceptance criterion (R16 to R21, R30 and R35) |
+| app/distribution/page.tsx | new | The distribution screen: CNIC, today's date, one message, the slip card and today's slips |
 | app/page.tsx | changed | A link to the distribution screen |
 
 ## 3. Data
@@ -49,9 +49,10 @@ Notes:
 The distribution screen has:
 - A CNIC box, today's date shown but not editable, and a Give ration button.
 - One message: the slip and package on success, or one clear refusal reason.
-- A short list of today's rations with the masked CNIC and slip number.
+- A designed slip card after a success: slip number, family name, masked CNIC, area, date, package size and the five item amounts (Change 3, R37).
+- A list of today's rations with the slip, family name, masked CNIC, area, date, package size and item amounts.
 
-The screen loads the whole desk from the browser and saves the whole desk after a success, so families and stock are kept. A link on the home page opens this screen.
+The screen loads and saves the whole desk through the database API (Level 2; originally browser storage), so families and stock are kept. A link on the home page opens this screen.
 
 ## 6. Test plan
 | Test name | Checks criterion | Test file |
@@ -113,3 +114,39 @@ No new code is expected: giving ration already reads the saved family. The tests
 | R35-b | tests/03-distribution.test.ts |
 | R35-c | tests/03-distribution.test.ts |
 | R35-d | tests/03-distribution.test.ts |
+
+## Change 3: full slip details (R37)
+
+### Approach
+After a successful ration, build one slip-detail object from the saved family and the ration record. The details code lives in a pure helper (`lib/slip.ts`) and masks the CNIC before it leaves the server. The route handlers reuse the helper for the POST response and the GET list, and the screen draws a slip card from the same shape. `lib/ration-desk.ts` keeps its contract unchanged; `distribute` still returns `{ slip, package }`.
+
+### Files
+| File | New or changed | What it does |
+|---|---|---|
+| lib/slip.ts | new | Builds one masked slip detail: slip, date, name, masked CNIC, area, package size and item amounts |
+| app/api/distribution/route.ts | changed | POST returns `ration` details beside `slip` and `package`; GET returns full masked details for today's rations |
+| app/distribution/page.tsx | changed | Slip card on success; today's rations table shows family name, masked CNIC, area, date, package size and amounts |
+| tests/03-distribution-slip.test.ts | new | Pure helper tests for the details and masking (R37) |
+| app/globals.css | changed | Slip card styles that stack neatly on phones |
+
+### Functions
+| Function | Input | Output | Rules |
+|---|---|---|---|
+| slipDetail(desk, entry) | a desk and one saved ration | slip detail with masked CNIC | R37 |
+| slipDetailFor(desk, slip) | a desk and a slip number | the slip detail, or undefined | R37 |
+| slipDetailsOn(desk, date) | a desk and a date | slip details for that day | R37 |
+| packageSizeFor(items) | the five amounts given | `Small` or `Large` | R37 |
+
+### Test plan
+| Test name | Test file |
+|---|---|
+| R37-a: a slip detail has every field and masks the CNIC | tests/03-distribution-slip.test.ts |
+| R37-b: today's slip list has masked details and no full CNIC | tests/03-distribution-slip.test.ts |
+
+The screen and route handlers are checked by hand and by `npm run build`; the live GET endpoint is also checked after deploy.
+
+### Risks
+- A full CNIC leaking in the new response field: the helper always masks it; the tests check the whole JSON text.
+- Changing `lib/ration-desk.ts` would break the hidden contract tests: it is unchanged.
+- Old ration records without a matching family: the helper uses `Unknown family` and `Unknown area` instead of crashing.
+- Wide today's table on a phone: the table wrapper scrolls sideways and the slip card stacks into one column.

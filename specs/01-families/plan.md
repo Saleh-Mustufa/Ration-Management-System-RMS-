@@ -5,12 +5,12 @@
 > A plan says HOW. Do not add new rules here. If a rule is missing, add it to the spec first.
 
 ## 1. Approach
-Write all 51 acceptance tests first in `tests/01-families.test.ts` and watch them fail. Then fill `lib/ration-desk.ts` in small steps, keeping the exported names and inputs. A registration is checked in R10 order, text is trimmed, and nothing is written until every check passes. The status is `floor(income / members)` and every valid family is saved, including review and not-eligible ones. Finally a simple `/families` page calls the desk and saves `DeskData` in the browser.
+Write all 74 acceptance tests first in `tests/01-families.test.ts` and watch them fail. Then fill `lib/ration-desk.ts` in small steps, keeping the exported names and inputs. A registration is checked in R10 order, text is trimmed, and nothing is written until every check passes. The status is `floor(income / members)` and every valid family is saved, including review and not-eligible ones. Finally a simple `/families` page calls the desk and saves `DeskData` (originally in the browser; Level 2 later moves saving to the shared database — see specs/05-database/plan.md).
 
 ## 2. Files
 | File | New or changed | What it does |
 |---|---|---|
-| tests/01-families.test.ts | New | One test per acceptance criterion, R1-a to R10-e (51 tests) |
+| tests/01-families.test.ts | New | One test per acceptance criterion: R1-a to R10-e, R27, R28 and R32 to R34 (74 tests) |
 | lib/ration-desk.ts | Changed | Builds `maskCnic`, `createRationDesk`, `registerFamily`, `getFamily`, `getData`; names and shapes stay as they are |
 | app/families/page.tsx | New | Registration form, one error message, status, saved-families list with masked CNICs |
 | app/page.tsx | Changed | Link to `/families` |
@@ -123,7 +123,7 @@ One shared menu and one shared style, used by every screen. Plain CSS in `app/gl
 
 ### Look
 - Calm green: light grey-green page, white cards, green (`#1f7a4d`) menu bar and buttons.
-- Menu bar across the top; content in a centred column about 1040px wide (laptop only).
+- Menu bar across the top; content in a centred column about 1120px wide, with a phone layout added in Change 3 (cards and fields stack, menu wraps or scrolls, tables scroll inside their panel).
 - Forms and sections in cards, lists as tables, statuses as coloured labels that keep the word.
 - Success messages in green boxes, error messages in red boxes.
 
@@ -155,6 +155,7 @@ Screens are tested by drawing them to text with `react-dom/server`, which is alr
 
 ### Risks
 - A restyled screen could show a full CNIC (R9): check every screen by hand.
+- A phone layout could hide the menu or make a table overflow the page: check at 640px and below, and see Change 3.
 - Numbers that load from the browser are not in the drawn text, so check them by hand on the Home screen.
 
 ## Change 2: supervisor review and editing (R32 to R34)
@@ -166,7 +167,9 @@ Two new actions on the desk: one for the supervisor's decision and one for editi
 | File | New or changed | What it does |
 |---|---|---|
 | lib/ration-desk.ts | changed | Adds `reviewFamily` and `editFamily` |
-| app/families/page.tsx | changed | Approve and Reject on review families; an Edit button that opens the form with the family's details |
+| app/families/page.tsx | changed | Approve and Reject on review families; an Edit button that opens the form with the family's details; uses the family's saved id |
+| app/api/families/route.ts | changed | Returns each family's saved `id` with a masked CNIC; edit and review look the family up by `id` |
+| lib/db-map.ts | changed | Keeps the family `id` beside the saved family data and builds masked list items |
 
 ### Functions
 | Function | Input | Output | Rules |
@@ -198,3 +201,52 @@ Two new actions on the desk: one for the supervisor's decision and one for editi
 ### Risks
 - The edit form must show the CNIC masked and not let it be typed over (R9, R33): check by hand.
 - A refused edit must not half-save: the tests compare the whole family before and after.
+- Two families can share a masked CNIC; the screen must use the saved id, never the masked CNIC, so edit and review reach the right family (R32, R33, R42).
+
+
+## Change 3: UI polish and responsive layout (R38)
+
+### Approach
+The shared look is tightened (spacing, cards, status labels, message boxes) and the responsive breakpoints are made part of the design: two-column cards on tablets, one column on phones, a wrapping or sideways-scrolling menu, and wide tables inside a sideways-scrolling wrapper. Plain CSS in `app/globals.css`; no new library. The old `laptop only` limit is removed from the spec.
+
+### Files
+| File | New or changed | What it does |
+|---|---|---|
+| app/globals.css | changed | Phone breakpoints at 900px and 640px; single-column cards and fields; scrollable menu and tables; slip card styles |
+| app/menu.tsx | changed | Brand mark and wrapping/scrollable menu that stays usable on a phone |
+| app/page.tsx | changed | Card grid and page header that fit both laptop and phone |
+| app/families/page.tsx, app/stock/page.tsx, app/distribution/page.tsx, app/report/page.tsx | changed | Panels, tables and form fields that fit both laptop and phone |
+| tests/01-ui.test.ts | new | Checks the responsive breakpoints and skip link are present (R38, R39) |
+
+### Test plan
+| Test name | Test file |
+|---|---|
+| R38-a: the style sheet has the phone breakpoints and scrollable table wrapper | tests/01-ui.test.ts |
+| R38-b: the page shell keeps the shared menu usable on a narrow screen | tests/01-ui.test.ts |
+
+### Risks
+- Responsive rules can be checked only partly without a browser: check the real pages at laptop and phone widths by hand.
+- Adding `overflow-x: auto` around a table can hide the scrollbar on some phones; the wrapper also keeps the page width fixed.
+
+## Change 4: accessibility polish (R39)
+
+### Approach
+Add one skip link in the root layout and give every page's `<main>` the matching id. Add captions and `scope="col"` on data tables. Link form error messages to the form fields with `aria-describedby` and mark the fields `aria-invalid` while the error is shown. Keep the markup simple; no accessibility library.
+
+### Files
+| File | New or changed | What it does |
+|---|---|---|
+| app/layout.tsx | changed | Skip link before the page content |
+| app/globals.css | changed | Visible-on-focus skip link and screen-reader-only caption style |
+| app/page.tsx, app/families/page.tsx, app/stock/page.tsx, app/distribution/page.tsx, app/report/page.tsx | changed | Main content id, table captions and header scopes, form error links |
+| tests/01-ui.test.ts | new | Checks the skip link and main target, captions/scopes and error attributes |
+
+### Test plan
+| Test name | Test file |
+|---|---|
+| R39-a: the layout has a skip link to the main content | tests/01-ui.test.ts |
+| R39-b: data tables have captions and `scope="col"` headers | tests/01-ui.test.ts |
+
+### Risks
+- A skip link that points to a missing id does nothing: every page's `<main>` keeps `id="main-content"`.
+- `aria-describedby` pointing at a missing id confuses screen readers: the error element keeps the matching id while shown.

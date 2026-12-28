@@ -5,13 +5,13 @@
 > A plan says HOW. Do not add new rules here. If a rule is missing, add it to the spec first.
 
 ## 1. Approach
-Keep all stock rules in one file of pure functions. Each desk holds its own stock, starting at 0 for all five items, and the page saves the whole desk in the browser. Write the tests for each group of criteria first, watch them fail, then build the rules. Add a small package helper so R13 can be checked now and used again when ration is handed out. Add a correction action for R16 because the contract has no way to set a total today.
+Keep all stock rules in one file of pure functions. Each desk holds its own stock, starting at 0 for all five items, and the page saves the whole desk (originally in the browser; Level 2 later moves saving to the shared database — see specs/05-database/plan.md). Write the tests for each group of criteria first, watch them fail, then build the rules. Add a small package helper so R13 can be checked now and used again when ration is handed out. Add a correction action for R16 because the contract has no way to set a total today.
 
 ## 2. Files
 | File | New or changed | What it does |
 |---|---|---|
 | lib/ration-desk.ts | changed | Stock state starting at 0; addStock, getStock, getLowStockItems, correctStock and packageFor; getData saves the stock |
-| tests/02-stock.test.ts | new | 33 tests, one for every acceptance criterion |
+| tests/02-stock.test.ts | new | 36 tests, one for every acceptance criterion (R11 to R16 plus Change 1 R29) |
 | app/stock/page.tsx | new | The stock screen: add form, table, correction, low warning and the two packages |
 | app/page.tsx | changed | A link to the stock screen |
 | AGENTS.md | changed | Add the new names packageFor and correctStock to the function list in section 10 |
@@ -49,7 +49,7 @@ The stock screen has three parts:
 - A table with each item, its amount and its unit (kg, or litres for oil). Each row has a small correction box and a Save total button.
 - A low-stock warning that names every low item, and a panel that shows the Small and Large package with all five amounts.
 
-One message shows a refusal or a save result. The screen loads the whole desk from the browser and saves the whole desk after each change, so families are never lost. A link on the home page opens this screen.
+One message shows a refusal or a save result. The screen loads and saves the whole desk after each change through the database API (Level 2; originally browser storage), so families are never lost. A link on the home page opens this screen.
 
 ## 6. Test plan
 | Test name | Checks criterion | Test file |

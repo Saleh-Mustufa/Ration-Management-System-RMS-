@@ -34,9 +34,11 @@ Volunteers write families in a paper register and some families collect twice. T
 
 - R27 (Change 1): Every screen shows the same menu with five links, in this order: Home, Families, Stock, Distribution, Report. The menu marks the screen the user is on. The Home screen also shows a card that opens each of the other four screens.
 - R28 (Change 1): The Home screen shows how many families are registered. Every registered family counts, whatever its status. A refused registration does not count.
-- R32 (Change 2): A supervisor can approve or reject a family whose status is review. Approve makes it eligible; reject makes it not eligible. A family that is not in review, or a CNIC that is not registered, is refused with a clear message and nothing changes. The message never shows a full CNIC.
-- R33 (Change 2): A registered family's head name, phone, area, members and income can be edited. The CNIC cannot be changed. The new details follow the same checks as registration (R1 and R3 to R6), with one message for the first wrong field in the order name, phone, area, members, income. A refused edit changes nothing. An edit keeps the family's place in the registration order.
+- R32 (Change 2): A supervisor can approve or reject a family whose status is review. Approve makes it eligible; reject makes it not eligible. A family that is not in review, or a family that is not registered, is refused with a clear message and nothing changes. The message never shows a full CNIC. The screen identifies the family by its unique saved id, never by the masked CNIC, so two families with the same masked CNIC can still be approved or rejected one at a time.
+- R33 (Change 2): A registered family's head name, phone, area, members and income can be edited. The CNIC cannot be changed. The new details follow the same checks as registration (R1 and R3 to R6), with one message for the first wrong field in the order name, phone, area, members, income. A refused edit changes nothing. An edit keeps the family's place in the registration order. The screen edits a family by its unique saved id, never by the masked CNIC, so two families with the same masked CNIC can still be edited one at a time.
 - R34 (Change 2): If an edit changes members or income, the status is worked out again from R8, even if a supervisor had approved or rejected the family. If neither changes, the status stays as it was.
+- R38 (Change 3): Every screen keeps the shared look: the same menu, white panels on a pale green page, status labels that keep their word, and clear green or red messages. The layout fits both laptops and phones: on a narrow screen the menu wraps or scrolls sideways, cards and form fields stack in one column, and wide tables scroll inside their panel rather than making the page scroll sideways.
+- R39 (Change 4): Accessibility: every screen starts with a skip link to the main content. Every data table has a caption and column headers marked `scope="col"`. When a form error is shown, the fields it applies to are marked `aria-invalid` and linked to the message with `aria-describedby`.
 
 ## 4. Acceptance criteria
 - R1-a: Given the head's name is `Fatima Bibi` and the other details are valid (CNIC `42101-1234567-1`, phone `03001234567`, area Orangi, 10 members, income Rs 40,000), when the family is registered, then it is accepted and saved as eligible.
@@ -115,6 +117,12 @@ Volunteers write families in a paper register and some families collect twice. T
 - R34-d: Given Amna was approved, when the income is edited to Rs 80,020 (still in the review range), then Amna is in review again.
 - R34-e: Given Amna was rejected, when the members are edited to 11 (Rs 7,273 per person), then Amna is eligible.
 
+- R38-a: Given the app is open on a laptop, when any screen is shown, then the menu, panels, status labels and messages use the shared look and nothing overlaps.
+- R38-b: Given the app is open in a phone-width window (640px or less), when any screen is shown, then the menu stays reachable, cards and form fields stack in one column, and a wide table scrolls inside its panel with no sideways scroll on the page.
+- R39-a: Given a keyboard user opens any screen, when they press Tab first, then a `Skip to main content` link appears and moves to the main content.
+- R39-b: Given a screen shows a data table, when it is read by assistive technology, then the table has a caption and every column header has `scope="col"`.
+- R39-c: Given a form shows an error, when a field is focused, then the field is marked `aria-invalid` and its `aria-describedby` points to the error message.
+
 ## 5. Edge cases
 - Spaces around the name, CNIC, phone and area are removed before checking; ` 42101-1234567-1 ` is accepted as `42101-1234567-1`.
 - A CNIC with spaces around it is the same CNIC for R7, so it is a duplicate.
@@ -123,6 +131,7 @@ Volunteers write families in a paper register and some families collect twice. T
 - A very large income (for example Rs 999,999,999) is accepted and marked not eligible.
 - Exactly Rs 8,000.9 per person counts as Rs 8,000 (eligible); exactly Rs 12,000.9 counts as Rs 12,000 (review).
 - A review family is saved with status review and gets no ration until a supervisor approves it (R32).
+- Two families can share the same masked CNIC (same first 5 digits and last digit) with different full CNICs. They stay separate families, and the screen tells them apart by their unique saved id, so editing or reviewing one never touches the other (R32, R33, R42).
 
 ## 6. Not included
 - Deleting a family (from the brief), or changing a CNIC.
@@ -133,8 +142,6 @@ Volunteers write families in a paper register and some families collect twice. T
 - Member names, ages or other member details.
 - Duplicate checks by phone or name; only the CNIC is checked.
 
-- A layout for phones (Change 1 is for laptops only).
-
 ## 7. Questions and client answers
 | Question | Client's answer |
 |---|---|
@@ -144,13 +151,17 @@ Volunteers write families in a paper register and some families collect twice. T
 | When several fields are wrong, what is shown? | One message for the first wrong field, in this order: name, CNIC, phone, area, members, income; the duplicate-CNIC check is last. |
 
 | (Change 1) Which families does the Home number count? | All registered families. Chosen by the developer. |
-| (Change 1) Which screen sizes must the new look fit? | Laptop only. Chosen by the developer. |
+| (Change 1) Which screen sizes must the new look fit? | Laptop and phone. Change 3 adds the phone layout: single-column cards and fields, a wrapping or sideways-scrolling menu, and tables that scroll inside their panel. Chosen by the developer. |
 | (Change 2) How would the supervisor mark a review family eligible if editing is not in this version? | Review, plus editing names and families, comes in version 2. This change is that version. |
 | (Change 2) Can the supervisor approve only, or also reject? | Approve or reject. Chosen by the developer. |
 | (Change 2) Which details can be edited? | All except the CNIC. Chosen by the developer. |
 | (Change 2) What happens to the status after an edit? | Worked out again if members or income changed. Chosen by the developer. |
+| (Change 3) Should the new look work on phones too? | Yes. The polished look is for laptops and phones, with the layout stacking on small screens. Chosen by the developer. |
+| (Change 4) How much accessibility work is needed? | A skip link, table captions and header scopes, and form errors linked to their fields. Enough for keyboard and screen-reader use without over-building. Chosen by the developer. |
 
 ## 8. Change log
 - v1 (2026-12-13): first version, with the client meeting answers.
 - v2 (2026-12-14): Change 1, new look.
 - v3 (2026-12-14): Change 2, supervisor review and editing families.
+- v4 (2026-12-28): Change 3, UI polish and responsive layout for phones as well as laptops; removed the old laptop-only limit. Family edit and review identify a family by its unique saved id, not by the masked CNIC.
+- v5 (2026-12-28): Change 4, accessibility polish: skip link, table captions and column scopes, and form errors linked to their fields.

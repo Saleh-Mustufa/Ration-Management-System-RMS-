@@ -12,7 +12,7 @@
 - [x] 6 (R25): Write the 7 tests for eligible families not served | Files: tests/04-report.test.ts | Done when: the 7 tests run and fail
 - [x] 7 (R25): List the eligible families with no ration in the month, in registration order | Files: lib/ration-desk.ts | Done when: task 6 tests pass
 - [x] 8 (R26): Write the 4 tests for the CSV | Files: tests/04-report.test.ts | Done when: the 4 tests run and fail because monthlyReportCsv does not exist
-- [x] 9 (R26): Build monthlyReportCsv with masked CNICs and quoting; list it in AGENTS.md and CLAUDE.md section 10 | Files: lib/ration-desk.ts, AGENTS.md, CLAUDE.md | Done when: task 8 tests pass
+- [x] 9 (R26): Build monthlyReportCsv with masked CNICs and quoting; list it in AGENTS.md section 10 | Files: lib/ration-desk.ts, AGENTS.md | Done when: task 8 tests pass
 - [x] 10 (R22 to R26): Build the report screen with the month picker, the four parts and Download CSV; add a Report link on the home page | Files: app/report/page.tsx, app/page.tsx | Done when: by hand, the numbers match the rations given, an empty month shows all zeros, only masked CNICs appear, and the downloaded file opens with the right name
 - [x] Last: run `npm test` and `npm run build`, set the spec status to Done | Done when: both are green
 

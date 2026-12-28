@@ -41,7 +41,7 @@
 
 ## 7. Git rules
 <!-- Example: one branch per feature. Never push straight to main. Commit message style. -->
-- Never commit to `main`. Use one branch per feature, like `01-families`.
+- Never commit to `main`. Use one branch per feature, like `feature/01-families`.
 - Commit after each finished task, like `01-families: validate CNIC`.
 - Commit only when the tests pass. Never force-push or rewrite history.
 

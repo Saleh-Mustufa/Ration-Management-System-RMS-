@@ -11,10 +11,10 @@ Build the report from the rations Feature 3 already saves. Only successful ratio
 | File | New or changed | What it does |
 |---|---|---|
 | lib/ration-desk.ts | changed | Builds getMonthlyReport; adds monthlyReportCsv and a small CSV-quoting helper |
-| tests/04-report.test.ts | new | 22 tests, one for every acceptance criterion |
+| tests/04-report.test.ts | new | 27 tests, one for every acceptance criterion (R22 to R26 plus Change 1 R31 and Change 2 R36) |
 | app/report/page.tsx | new | The report screen: month picker, the four parts, Download CSV button |
 | app/page.tsx | changed | A link to the report screen |
-| AGENTS.md, CLAUDE.md | changed | Section 10 lists the new contract name monthlyReportCsv |
+| AGENTS.md | changed | Section 10 lists the new contract name monthlyReportCsv |
 
 ## 3. Data
 Nothing new is saved. The report reads the saved families (in registration order) and rations.
@@ -65,7 +65,7 @@ The report screen has:
 - The not-served list showing names and masked CNICs, or "Every eligible family was served" when it is empty.
 - A Download CSV button that saves `report-YYYY-MM.csv`.
 
-The screen loads the whole desk from the browser (key `ration-desk`) and never changes it. A link on the home page opens this screen.
+The screen loads the report from the database API (Level 2; originally browser storage under key `ration-desk`) and never changes the saved desk. A link on the home page opens this screen.
 
 ## 6. Test plan
 | Test name | Checks criterion | Test file |

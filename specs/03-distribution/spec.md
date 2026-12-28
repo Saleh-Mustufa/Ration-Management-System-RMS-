@@ -13,7 +13,7 @@ Once a month the desk hands free ration to the families it serves. Today the pap
 - As a volunteer, I want to hand ration to an eligible family, so that they get their monthly package.
 - As a volunteer, I want the app to stop a second ration within 30 days, so that nobody collects twice.
 - As a volunteer, I want to see why a ration was refused, so that I can explain it at the desk.
-- As a volunteer, I want a slip number for each ration, so that the desk has a record.
+- As a volunteer, I want a slip number and a clear slip card for each ration, so that the desk has a record and the family can be told what they received.
 - As the lead, I want the stock reduced by what was given, so that the counts stay true.
 
 ## 3. Rules
@@ -28,6 +28,7 @@ Once a month the desk hands free ration to the families it serves. Today the pap
 
 - R30 (Change 1): The Home screen shows how many rations were given today. Only successful rations dated today count.
 - R35 (Change 2): Giving ration uses the family's current status and members. A family approved by the supervisor can get ration and a rejected one cannot. Editing a family does not change past rations or restart the 30 days.
+- R37 (Change 3): On a successful ration, the screen shows a slip card with the slip number, family name, masked CNIC, area, date, package size (Small or Large) and the five item amounts. Today's rations list also shows the slip, family name, masked CNIC, area, date, package size and item amounts. The server sends only the masked CNIC with these details and never the full CNIC (R9, R17).
 
 ## 4. Acceptance criteria
 - R16-a: Given Fatima Bibi is eligible (10 members, income Rs 40,000, Rs 4,000 each) and stock is 60/30/10/10/10, when she is given ration, then it is accepted and she gets the Large package.
@@ -64,6 +65,10 @@ Once a month the desk hands free ration to the families it serves. Today the pap
 - R35-c: Given Fatima's members are edited from 10 to 4 and Fatima stays eligible, when Fatima is given ration, then it is the Small package.
 - R35-d: Given Fatima got ration on `2026-12-01` and was then edited, when Fatima is tried on `2026-12-30`, then it is refused for the 30 days.
 
+- R37-a: Given Fatima Bibi (eligible, 10 members, Orangi) is given ration on `2026-12-14`, when the ration succeeds, then the slip card shows slip `2026-12-001`, family `Fatima Bibi`, masked CNIC `42101-*******-1`, area Orangi, date `2026-12-14`, package size Large, and flour 20 kg, rice 10 kg, sugar 4 kg, oil 4 litres, daal 4 kg.
+- R37-b: Given today's rations are shown, when a ration was given today, then its row shows the slip number, family name, masked CNIC, area, date, package size and item amounts, and the full CNIC does not appear.
+- R37-c: Given a ration succeeds or today's rations are loaded, when the server responds, then the details include the masked CNIC and package details, and the response never contains a full CNIC.
+
 ## 5. Edge cases
 - Day 30 is allowed; day 29 is refused. The 30 days may cross a month, for example `2026-12-20` to `2027-01-19`.
 - A refused attempt does not reset the 30 days and does not use a slip number.
@@ -74,6 +79,9 @@ Once a month the desk hands free ration to the families it serves. Today the pap
 - The slip counter resets on the first day of a new month; `2026-12-003` is followed by `2027-01-001`.
 - Two families on the same day get consecutive numbers, not the same slip.
 - A message for an unknown CNIC shows the masked CNIC only.
+- The slip card and today's list show the masked CNIC only; the full CNIC is never returned to the screen.
+- A ration record whose family can no longer be found shows `Unknown family` and `Unknown area` rather than breaking the list.
+- The package size on a slip comes from the amounts given on that ration (flour 20 is Large, flour 10 is Small), so a later edit to the family does not change past slips.
 - The screen always uses today's date; a volunteer cannot backdate a ration.
 - A successful ration may leave an item low; the Feature 2 warning then updates.
 - When more than one refusal applies, one message is shown in this order: not registered, then status, then 30 days, then stock.
@@ -101,8 +109,10 @@ Once a month the desk hands free ration to the families it serves. Today the pap
 | Who gets ration? | Only eligible families. Review and not-eligible families are refused. |
 | Does a refused attempt use a slip or reset the 30 days? | No. Only a successful ration counts. |
 | (Change 2) Can a family approved by a supervisor get ration? | Yes, it is eligible like any other. |
+| (Change 3) What should the slip show? | Slip number, family name, masked CNIC, area, date, package size and the five item amounts, on screen and in today's list. Chosen by the developer. |
 
 ## 8. Change log
 - v1 (2026-12-13): first version, with the client meeting answers.
 - v2 (2026-12-14): Change 1, new look.
 - v3 (2026-12-14): Change 2, supervisor review and editing families.
+- v4 (2026-12-28): Change 3, full slip details on screen and in the server response, with masked CNICs only.

@@ -24,3 +24,11 @@
 ## Change 2: current status and members
 
 - [x] 13 (R35): Write the 4 tests | Files: tests/03-distribution.test.ts | Done when: the 4 tests run and fail
+
+## Change 3: full slip details
+
+- [x] 14 (R37): Write the slip-detail helper tests | Files: tests/03-distribution-slip.test.ts | Done when: the tests run and fail because lib/slip.ts does not exist
+- [x] 15 (R37): Build the masked slip-detail helper | Files: lib/slip.ts | Done when: the R37 helper tests pass and `lib/ration-desk.ts` is unchanged
+- [x] 16 (R37): Return masked slip details from the distribution API | Files: app/api/distribution/route.ts | Done when: by hand, POST returns slip, package and masked family details, GET lists masked details, and no full CNIC appears
+- [x] 17 (R37): Draw the slip card and extend today's rations table | Files: app/distribution/page.tsx, app/globals.css | Done when: by hand, a success shows slip number, family, masked CNIC, area, date, package size and amounts; `npm run build` passes
+- [x] Last (Change 3): run `npm test` and `npm run build` | Done when: both are green
