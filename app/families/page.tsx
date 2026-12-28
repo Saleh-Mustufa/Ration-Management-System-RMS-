@@ -254,8 +254,9 @@ export default function FamiliesPage() {
           {listMessage !== "" ? <p role="status">{listMessage}</p> : null}
           {!loading && listError === "" && families.length === 0 ? <p>No families saved yet.</p> : null}
           {!loading && families.length > 0 ? (
-            <table>
-              <thead>
+            <div className="table-wrap">
+              <table>
+                <thead>
                 <tr>
                   <th>Head of family</th>
                   <th>CNIC</th>
@@ -303,8 +304,9 @@ export default function FamiliesPage() {
                     </td>
                   </tr>
                 ))}
-              </tbody>
-            </table>
+                </tbody>
+              </table>
+            </div>
           ) : null}
         </section>
       </main>

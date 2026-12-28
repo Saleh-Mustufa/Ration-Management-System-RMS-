@@ -153,22 +153,24 @@ export default function DistributionPage() {
           ) : null}
           {!loading && loadError === "" && rations.length === 0 ? <p>No rations given today.</p> : null}
           {!loading && rations.length > 0 ? (
-            <table>
-              <thead>
-                <tr>
-                  <th>Slip</th>
-                  <th>Family CNIC</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rations.map((entry) => (
-                  <tr key={entry.slip}>
-                    <td>{entry.slip}</td>
-                    <td>{entry.cnic}</td>
+            <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Slip</th>
+                    <th>Family CNIC</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {rations.map((entry) => (
+                    <tr key={entry.slip}>
+                      <td>{entry.slip}</td>
+                      <td>{entry.cnic}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           ) : null}
         </section>
       </main>

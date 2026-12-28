@@ -202,76 +202,81 @@ export default function StockPage() {
           ) : null}
           {!loading && loadError === "" ? (
             lowItems.length === 0 ? (
-              <p>No items are running low.</p>
+              <div className="callout callout-ok">No items are running low.</div>
             ) : (
-              <p>
-                <strong>Running low:</strong> {lowItems.map((name) => LABEL[name]).join(", ")}
-              </p>
+              <div className="callout callout-low">
+                <strong>Running low:</strong>
+                <span>{lowItems.map((name) => LABEL[name]).join(", ")}</span>
+              </div>
             )
           ) : null}
 
-          <table>
-            <thead>
-              <tr>
-                <th>Item</th>
-                <th>Amount</th>
-                <th>Correct total</th>
-              </tr>
-            </thead>
-            <tbody>
-              {ITEMS.map((name) => (
-                <tr key={name}>
-                  <td>
-                    {LABEL[name]} {lowItems.includes(name) ? <span className="badge badge-review">Low</span> : null}
-                  </td>
-                  <td>
-                    {amounts === null ? "…" : amounts[name]} {UNIT[name]}
-                  </td>
-                  <td>
-                    <form onSubmit={(event) => handleCorrect(event, name)}>
-                      <input
-                        aria-label={`New total for ${LABEL[name]} in ${UNIT[name]}`}
-                        type="number"
-                        min={0}
-                        step={1}
-                        value={totals[name]}
-                        onChange={updateTotal(name)}
-                      />
-                      <button type="submit" disabled={busy || amounts === null}>
-                        Save total
-                      </button>
-                    </form>
-                  </td>
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Item</th>
+                  <th>Amount</th>
+                  <th>Correct total</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {ITEMS.map((name) => (
+                  <tr key={name}>
+                    <td>
+                      {LABEL[name]} {lowItems.includes(name) ? <span className="badge badge-review">Low</span> : null}
+                    </td>
+                    <td>
+                      {amounts === null ? "…" : amounts[name]} {UNIT[name]}
+                    </td>
+                    <td>
+                      <form onSubmit={(event) => handleCorrect(event, name)}>
+                        <input
+                          aria-label={`New total for ${LABEL[name]} in ${UNIT[name]}`}
+                          type="number"
+                          min={0}
+                          step={1}
+                          value={totals[name]}
+                          onChange={updateTotal(name)}
+                        />
+                        <button type="submit" disabled={busy || amounts === null}>
+                          Save total
+                        </button>
+                      </form>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </section>
 
         <section className="panel">
           <h2>Ration packages</h2>
-          <table>
-            <thead>
-              <tr>
-                <th>Item</th>
-                <th>Small (1 to 4 members)</th>
-                <th>Large (5 to 20 members)</th>
-              </tr>
-            </thead>
-            <tbody>
-              {ITEMS.map((name) => (
-                <tr key={name}>
-                  <td>{LABEL[name]}</td>
-                  <td>
-                    {SMALL_PACKAGE[name]} {UNIT[name]}
-                  </td>
-                  <td>
-                    {LARGE_PACKAGE[name]} {UNIT[name]}
-                  </td>
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Item</th>
+                  <th>Small (1 to 4 members)</th>
+                  <th>Large (5 to 20 members)</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {ITEMS.map((name) => (
+                  <tr key={name}>
+                    <td>{LABEL[name]}</td>
+                    <td>
+                      {SMALL_PACKAGE[name]} {UNIT[name]}
+                    </td>
+                    <td>
+                      {LARGE_PACKAGE[name]} {UNIT[name]}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </section>
       </main>
     </>

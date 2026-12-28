@@ -145,74 +145,93 @@ export default function ReportPage() {
 
         {report !== null ? (
           <>
-            <section className="panel">
-              <h2>Families served</h2>
-              <span className="stat">{report.familiesServed}</span>
+            <section className="stat-grid" aria-label="Report summary">
+              <div className="stat-card">
+                <p className="label">Families served</p>
+                <p className="stat">{report.familiesServed}</p>
+              </div>
+              <div className="stat-card">
+                <p className="label">Eligible not served</p>
+                <p className="stat">{report.notServed.length}</p>
+              </div>
+              <div className="stat-card">
+                <p className="label">Areas reached</p>
+                <p className="stat">
+                  {AREAS.filter((area) => report.byArea[area] > 0).length}{" "}
+                  <span className="stat-of">of {AREAS.length}</span>
+                </p>
+              </div>
             </section>
 
             <section className="panel">
               <h2>Families by area</h2>
-              <table>
-                <thead>
-                  <tr>
-                    <th>Area</th>
-                    <th>Families</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {AREAS.map((area) => (
-                    <tr key={area}>
-                      <td>{area}</td>
-                      <td>{report.byArea[area]}</td>
+              <div className="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Area</th>
+                      <th>Families</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {AREAS.map((area) => (
+                      <tr key={area}>
+                        <td>{area}</td>
+                        <td>{report.byArea[area]}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </section>
 
             <section className="panel">
               <h2>Items used</h2>
-              <table>
-                <thead>
-                  <tr>
-                    <th>Item</th>
-                    <th>Used</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {ITEMS.map((item) => (
-                    <tr key={item}>
-                      <td>{LABEL[item]}</td>
-                      <td>
-                        {report.stockUsed[item]} {UNIT[item]}
-                      </td>
+              <div className="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Item</th>
+                      <th>Used</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {ITEMS.map((item) => (
+                      <tr key={item}>
+                        <td>{LABEL[item]}</td>
+                        <td>
+                          {report.stockUsed[item]} {UNIT[item]}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </section>
 
             <section className="panel">
               <h2>Eligible families not served</h2>
               {report.notServed.length === 0 ? (
-                <p>Every eligible family was served.</p>
+                <div className="callout callout-ok">Every eligible family was served.</div>
               ) : (
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Head of family</th>
-                      <th>CNIC</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {report.notServed.map((entry, index) => (
-                      <tr key={`${entry.cnic}-${index}`}>
-                        <td>{entry.name}</td>
-                        <td>{entry.cnic}</td>
+                <div className="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Head of family</th>
+                        <th>CNIC</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody>
+                      {report.notServed.map((entry, index) => (
+                        <tr key={`${entry.cnic}-${index}`}>
+                          <td>{entry.name}</td>
+                          <td>{entry.cnic}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               )}
             </section>
           </>
